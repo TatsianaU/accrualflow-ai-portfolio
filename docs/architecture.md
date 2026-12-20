@@ -4,49 +4,7 @@ AccrualFlow AI is a web application with a React frontend, an Express backend an
 
 ## Components
 
-```mermaid
-flowchart LR
-    user(["Accountant"]) --> ui
-
-    subgraph FE["Frontend"]
-        ui["React application"]
-    end
-
-    subgraph BE["Backend: Express API"]
-        ingest["Ingestion<br/>file checks, duplicates"]
-        extract["Extraction<br/>provider interface"]
-        validate["Normalisation<br/>and validation"]
-        engine["Accounting engine<br/>deterministic rules"]
-        review["Review<br/>corrections, approval"]
-        export["Excel export<br/>duplicate protection"]
-    end
-
-    subgraph AI["AI providers"]
-        mock["Mock provider<br/>default"]
-        openai["OpenAI<br/>optional"]
-    end
-
-    subgraph DB["Databases"]
-        mongo[("MongoDB + GridFS<br/>original PDFs,<br/>raw AI responses")]
-        pg[("PostgreSQL<br/>invoices, calculations,<br/>entries, audit log")]
-    end
-
-    ui -->|"REST / JSON"| ingest
-    ui --> review
-    ui --> export
-    ingest --> mongo
-    ingest --> extract
-    extract --> mock
-    extract -.-> openai
-    extract --> mongo
-    extract --> validate
-    validate --> pg
-    pg <--> engine
-    pg <--> review
-    pg <--> export
-```
-
-Image version: [architecture.png](../diagrams/architecture.png)
+![Architecture: React frontend, Express backend, AI providers, MongoDB and PostgreSQL](../diagrams/architecture.png)
 
 | Component | Responsibility |
 | --- | --- |

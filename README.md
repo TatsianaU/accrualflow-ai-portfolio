@@ -106,47 +106,7 @@ Invoices without open issues can go straight to calculation. Every journal entry
 
 ## Architecture and Design Principles
 
-```mermaid
-flowchart LR
-    user(["Accountant"]) --> ui
-
-    subgraph FE["Frontend"]
-        ui["React application"]
-    end
-
-    subgraph BE["Backend: Express API"]
-        ingest["Ingestion<br/>file checks, duplicates"]
-        extract["Extraction<br/>provider interface"]
-        validate["Normalisation<br/>and validation"]
-        engine["Accounting engine<br/>deterministic rules"]
-        review["Review<br/>corrections, approval"]
-        export["Excel export<br/>duplicate protection"]
-    end
-
-    subgraph AI["AI providers"]
-        mock["Mock provider<br/>default"]
-        openai["OpenAI<br/>optional"]
-    end
-
-    subgraph DB["Databases"]
-        mongo[("MongoDB + GridFS<br/>original PDFs,<br/>raw AI responses")]
-        pg[("PostgreSQL<br/>invoices, calculations,<br/>entries, audit log")]
-    end
-
-    ui -->|"REST / JSON"| ingest
-    ui --> review
-    ui --> export
-    ingest --> mongo
-    ingest --> extract
-    extract --> mock
-    extract -.-> openai
-    extract --> mongo
-    extract --> validate
-    validate --> pg
-    pg <--> engine
-    pg <--> review
-    pg <--> export
-```
+![Architecture: React frontend, Express backend, AI providers, MongoDB and PostgreSQL](diagrams/architecture.png)
 
 **AI extracts, rules calculate.** The AI provider only returns invoice data. Its instructions explicitly exclude creating journal entries, choosing account numbers, calculating prepaid expenses and approving invoices. It may suggest one of three expense categories, which the user can change.
 
